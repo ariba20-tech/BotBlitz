@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BotBlitz — Hackathon Pitch Deck</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a1a;
+            --bg-secondary: #12122a;
+            --accent-1: #6c63ff;
+            --accent-2: #00d4ff;
+            --accent-3: #ff6b9d;
+            --accent-4: #ffd93d;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        /* ── Particle Canvas ── */
+        #particles-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ── Slide Container ── */
+        .presentation {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: scale(0.95) translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            padding: 60px;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: all;
+        }
+
+        .slide.exit-left {
+            opacity: 0;
+            transform: scale(0.9) translateX(-100px);
+        }
+
+        .slide.exit-right {
+            opacity: 0;
+            transform: scale(0.9) translateX(100px);
+        }
+
+        /* ── Backgrounds ── */
+        .slide-bg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .slide-bg .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.4;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -20px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        /* Slide 0 BG - Title */
+        .slide-0 .orb-1 { width: 600px; height: 600px; background: var(--accent-1); top: -15%; left: 30%; animation-delay: 0s; }
+        .slide-0 .orb-2 { width: 500px; height: 500px; background: var(--accent-2); bottom: -20%; right: -5%; animation-delay: -2s; }
+        .slide-0 .orb-3 { width: 400px; height: 400px; background: var(--accent-3); top: 50%; left: -10%; animation-delay: -4s; }
+
+        /* Slide 1 BG */
+        .slide-1 .orb-1 { width: 500px; height: 500px; background: var(--accent-3); top: -10%; right: -5%; animation-delay: 0s; }
+        .slide-1 .orb-2 { width: 400px; height: 400px; background: var(--accent-1); bottom: -15%; left: 10%; animation-delay: -3s; }
+        .slide-1 .orb-3 { width: 300px; height: 300px; background: var(--accent-2); top: 40%; left: 50%; animation-delay: -5s; }
+
+        /* Slide 2 BG */
+        .slide-2 .orb-1 { width: 500px; height: 500px; background: var(--accent-2); top: -15%; left: -10%; animation-delay: -1s; }
+        .slide-2 .orb-2 { width: 450px; height: 450px; background: var(--accent-1); bottom: -10%; right: -5%; animation-delay: -4s; }
+
+        /* Slide 3 BG */
+        .slide-3 .orb-1 { width: 550px; height: 550px; background: var(--accent-4); top: -10%; right: 10%; animation-delay: -2s; }
+        .slide-3 .orb-2 { width: 400px; height: 400px; background: var(--accent-1); bottom: -20%; left: -5%; animation-delay: -6s; }
+
+        /* Slide 4 BG */
+        .slide-4 .orb-1 { width: 500px; height: 500px; background: var(--accent-2); top: 10%; left: -10%; animation-delay: -1.5s; }
+        .slide-4 .orb-2 { width: 400px; height: 400px; background: var(--accent-3); bottom: -10%; right: 10%; animation-delay: -3.5s; }
+        .slide-4 .orb-3 { width: 350px; height: 350px; background: var(--accent-4); top: 50%; right: -15%; animation-delay: -5.5s; }
+
+        /* ── Slide Content ── */
+        .slide-content {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .slide-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.2s;
+        }
+
+        .slide.active .slide-label {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-label .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .slide-0 .slide-label .dot { background: var(--accent-2); box-shadow: 0 0 12px var(--accent-2); }
+        .slide-1 .slide-label .dot { background: var(--accent-3); box-shadow: 0 0 12px var(--accent-3); }
+        .slide-2 .slide-label .dot { background: var(--accent-2); box-shadow: 0 0 12px var(--accent-2); }
+        .slide-3 .slide-label .dot { background: var(--accent-4); box-shadow: 0 0 12px var(--accent-4); }
+        .slide-4 .slide-label .dot { background: var(--accent-1); box-shadow: 0 0 12px var(--accent-1); }
+
+        .slide-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(52px, 6vw, 84px);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;
+        }
+
+        .slide.active .slide-title {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-title .highlight {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .slide-0 .slide-title .highlight { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); -webkit-background-clip: text; background-clip: text; }
+        .slide-1 .slide-title .highlight { background: linear-gradient(135deg, var(--accent-3), #ff9a76); -webkit-background-clip: text; background-clip: text; }
+        .slide-2 .slide-title .highlight { background: linear-gradient(135deg, var(--accent-2), #7afcff); -webkit-background-clip: text; background-clip: text; }
+        .slide-3 .slide-title .highlight { background: linear-gradient(135deg, var(--accent-4), #ffe176); -webkit-background-clip: text; background-clip: text; }
+        .slide-4 .slide-title .highlight { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); -webkit-background-clip: text; background-clip: text; }
+
+        .slide-body {
+            font-size: 21px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            max-width: 750px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.45s;
+        }
+
+        .slide.active .slide-body {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ── Glass Cards ── */
+        .cards-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.55s;
+        }
+
+        .slide.active .cards-row {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 28px 24px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), transparent);
+            pointer-events: none;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255,255,255,0.2);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .card-icon {
+            font-size: 36px;
+            margin-bottom: 14px;
+            display: block;
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        /* ── Stats Row ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.55s;
+        }
+
+        .slide.active .stats-row {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 32px 24px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%; height: 3px;
+        }
+
+        .stat-card:nth-child(1)::after { background: linear-gradient(90deg, var(--accent-1), var(--accent-2)); }
+        .stat-card:nth-child(2)::after { background: linear-gradient(90deg, var(--accent-2), var(--accent-4)); }
+        .stat-card:nth-child(3)::after { background: linear-gradient(90deg, var(--accent-4), var(--accent-3)); }
+        .stat-card:nth-child(4)::after { background: linear-gradient(90deg, var(--accent-3), var(--accent-1)); }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .stat-number {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 46px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+        }
+
+        /* ── Novelty Badges ── */
+        .novelty-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.55s;
+        }
+
+        .slide.active .novelty-grid {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .novelty-item {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px 28px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+        .novelty-item:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255,255,255,0.2);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.3);
+        }
+
+        .novelty-icon {
+            font-size: 28px;
+            flex-shrink: 0;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        .novelty-item:nth-child(1) .novelty-icon { background: rgba(108, 99, 255, 0.15); }
+        .novelty-item:nth-child(2) .novelty-icon { background: rgba(0, 212, 255, 0.15); }
+        .novelty-item:nth-child(3) .novelty-icon { background: rgba(255, 217, 61, 0.15); }
+        .novelty-item:nth-child(4) .novelty-icon { background: rgba(255, 107, 157, 0.15); }
+
+        .novelty-text h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .novelty-text p {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* ── Navigation ── */
+        .nav-bar {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 24px;
+            background: rgba(18, 18, 42, 0.8);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 100;
+        }
+
+        .nav-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            outline: none;
+        }
+
+        .nav-dot:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        .nav-dot.active {
+            background: var(--accent-2);
+            box-shadow: 0 0 12px var(--accent-2);
+            width: 28px;
+            border-radius: 5px;
+        }
+
+        .nav-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* ── Slide Number ── */
+        .slide-number {
+            position: fixed;
+            top: 32px;
+            right: 40px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.3);
+            z-index: 100;
+            letter-spacing: 2px;
+        }
+
+        .slide-number .current {
+            color: var(--text-primary);
+            font-size: 28px;
+        }
+
+        /* ── Progress Bar ── */
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 100;
+        }
+
+        /* ── Keyboard Hint ── */
+        .keyboard-hint {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: rgba(255,255,255,0.25);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            z-index: 100;
+            animation: fadeInOut 3s ease-in-out;
+            animation-fill-mode: forwards;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* ── Title Slide ── */
+        .title-slide-content {
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 28px;
+        }
+
+        .title-slide-content .slide-title {
+            font-size: clamp(56px, 7vw, 96px);
+            letter-spacing: -3px;
+        }
+
+        .title-tagline {
+            font-size: 20px;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            max-width: 600px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.45s;
+        }
+
+        .slide.active .title-tagline {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .title-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 24px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.6s;
+        }
+
+        .slide.active .title-badge {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .title-badge .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #44ff88;
+            box-shadow: 0 0 10px #44ff88;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.8); }
+        }
+
+        .title-techs {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.7s;
+        }
+
+        .slide.active .title-techs {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tech-pill {
+            padding: 8px 18px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        /* ── Card Modal Overlay ── */
+        .card-modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(5, 5, 20, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            padding: 40px;
+        }
+
+        .card-modal-overlay.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .card-modal {
+            background: rgba(20, 20, 50, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 48px 52px;
+            max-width: 560px;
+            width: 100%;
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            transform: scale(0.7) translateY(30px);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            opacity: 0;
+            position: relative;
+            box-shadow: 0 30px 100px rgba(0, 0, 0, 0.5), 0 0 60px rgba(108, 99, 255, 0.1);
+        }
+
+        .card-modal-overlay.visible .card-modal {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        .card-modal .modal-icon {
+            font-size: 52px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .card-modal .modal-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+
+        .card-modal .modal-text {
+            font-size: 17px;
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+
+        .card-modal .modal-close {
+            position: absolute;
+            top: 18px; right: 20px;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.05);
+            color: var(--text-secondary);
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .card-modal .modal-close:hover {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+
+        .card-modal .modal-hint {
+            margin-top: 24px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.25);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .slide { padding: 30px; }
+            .cards-row, .stats-row { grid-template-columns: 1fr; }
+            .novelty-grid { grid-template-columns: 1fr; }
+            .slide-title { letter-spacing: -1px; }
+            .title-slide-content .slide-title { font-size: clamp(40px, 8vw, 72px); }
+            .card-modal { padding: 32px 28px; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="slide-number">
+    <span class="current" id="currentSlide">01</span> / 05
+</div>
+
+<div class="keyboard-hint">Use arrow keys or click to navigate</div>
+
+<div class="presentation" id="presentation">
+
+    <!-- ═══════════ SLIDE 0 — BOTBLITZ TITLE ═══════════ -->
+    <div class="slide slide-0 active" data-index="0">
+        <div class="slide-bg">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+        </div>
+        <div class="title-slide-content">
+            <div class="slide-label">
+                <span class="dot"></span>
+                Hackathon 2026
+            </div>
+            <h1 class="slide-title">
+                <span class="highlight">BotBlitz</span>
+            </h1>
+            <p class="title-tagline">
+                A fast-paced first-person shooter where you battle waves of hostile robots in handcrafted arenas — powered by intelligent AI and built in Unity.
+            </p>
+            <div class="title-techs">
+                <span class="tech-pill">🎮 Unity Engine</span>
+                <span class="tech-pill">🤖 NavMesh AI</span>
+                <span class="tech-pill">🎯 Raycasting</span>
+                <span class="tech-pill">🏗️ ProBuilder</span>
+            </div>
+            <div class="title-badge">
+                <span class="badge-dot"></span>
+                Built with Unity &bull; First-Person Shooter
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ SLIDE 1 — PROBLEM STATEMENT ═══════════ -->
+    <div class="slide slide-1" data-index="1">
+        <div class="slide-bg">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+        </div>
+        <div class="slide-content">
+            <div class="slide-label">
+                <span class="dot"></span>
+                Problem Statement
+            </div>
+            <h1 class="slide-title">
+                FPS Games That<br>
+                <span class="highlight">Fall Short</span>
+            </h1>
+            <p class="slide-body">
+                Most indie FPS games today lack intelligent enemy behavior, immersive environments, and scalable game architecture — resulting in repetitive, predictable, and shallow gameplay experiences that fail to challenge or engage players.
+            </p>
+            <div class="cards-row">
+                <div class="glass-card">
+                    <span class="card-icon">🤖</span>
+                    <div class="card-title">Dumb AI Enemies</div>
+                    <div class="card-text">Enemies follow scripted paths with no real intelligence, making combat predictable and boring.</div>
+                </div>
+                <div class="glass-card">
+                    <span class="card-icon">🏗️</span>
+                    <div class="card-title">Static Environments</div>
+                    <div class="card-text">Flat, lifeless arenas with no interactive elements or environmental hazards to create dynamic gameplay.</div>
+                </div>
+                <div class="glass-card">
+                    <span class="card-icon">⚙️</span>
+                    <div class="card-title">Poor Scalability</div>
+                    <div class="card-text">Hardcoded weapon stats and enemy data make it nearly impossible to expand or modify game content.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ SLIDE 2 — INNOVATION ═══════════ -->
+    <div class="slide slide-2" data-index="2">
+        <div class="slide-bg">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+        </div>
+        <div class="slide-content">
+            <div class="slide-label">
+                <span class="dot"></span>
+                Our Innovation
+            </div>
+            <h1 class="slide-title">
+                Powered by<br>
+                <span class="highlight">Unity & AI</span>
+            </h1>
+            <p class="slide-body">
+                BotBlitz is a fast-paced FPS built in Unity, combining NavMesh-driven enemy AI, raycasting-based combat, and ProBuilder-crafted arenas — delivering a true classic arena shooter experience.
+            </p>
+            <div class="cards-row">
+                <div class="glass-card">
+                    <span class="card-icon">🧠</span>
+                    <div class="card-title">NavMesh AI Agents</div>
+                    <div class="card-text">Enemy robots intelligently navigate the arena and pursue the player using Unity's NavMesh pathfinding system.</div>
+                </div>
+                <div class="glass-card">
+                    <span class="card-icon">🎯</span>
+                    <div class="card-title">Raycasting Combat</div>
+                    <div class="card-text">Weapon firing uses raycasting for pixel-perfect hit detection, creating responsive and realistic shooting mechanics.</div>
+                </div>
+                <div class="glass-card">
+                    <span class="card-icon">🏗️</span>
+                    <div class="card-title">ProBuilder Levels</div>
+                    <div class="card-text">Custom 3D environments designed with Unity's ProBuilder for unique, handcrafted arena layouts.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ SLIDE 3 — NOVELTY ═══════════ -->
+    <div class="slide slide-3" data-index="3">
+        <div class="slide-bg">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+        </div>
+        <div class="slide-content">
+            <div class="slide-label">
+                <span class="dot"></span>
+                What Makes Us Different
+            </div>
+            <h1 class="slide-title">
+                The <span class="highlight">Novelty</span><br>
+                Factor
+            </h1>
+            <p class="slide-body">
+                BotBlitz isn't just another shooter — it combines technical depth with polished gameplay in ways most indie FPS projects don't attempt.
+            </p>
+            <div class="novelty-grid">
+                <div class="novelty-item">
+                    <div class="novelty-icon">📦</div>
+                    <div class="novelty-text">
+                        <h4>Scriptable Object Architecture</h4>
+                        <p>Weapons and enemy behaviors are data-driven via Scriptable Objects — enabling rapid content creation and clean scalability.</p>
+                    </div>
+                </div>
+                <div class="novelty-item">
+                    <div class="novelty-icon">🗼</div>
+                    <div class="novelty-text">
+                        <h4>Automated Turret Hazards</h4>
+                        <p>Map-positioned turrets fire projectiles independently, creating multi-directional pressure beyond just enemy waves.</p>
+                    </div>
+                </div>
+                <div class="novelty-item">
+                    <div class="novelty-icon">🎥</div>
+                    <div class="novelty-text">
+                        <h4>Cinematic Camera System</h4>
+                        <p>Dynamic camera transitions between gameplay and menus enhance immersion with smooth, professional-grade visuals.</p>
+                    </div>
+                </div>
+                <div class="novelty-item">
+                    <div class="novelty-icon">🖥️</div>
+                    <div class="novelty-text">
+                        <h4>Event-Driven UI System</h4>
+                        <p>A robust UI system using Unity's event architecture for menus, HUD, and in-game interactions — fully decoupled and extensible.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ SLIDE 4 — OUTCOMES ═══════════ -->
+    <div class="slide slide-4" data-index="4">
+        <div class="slide-bg">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+        </div>
+        <div class="slide-content">
+            <div class="slide-label">
+                <span class="dot"></span>
+                Expected Outcomes
+            </div>
+            <h1 class="slide-title">
+                Mission<br>
+                <span class="highlight">Accomplished</span>
+            </h1>
+            <p class="slide-body">
+                BotBlitz delivers a fully playable FPS experience that demonstrates mastery in AI navigation, real-time combat systems, and scalable Unity game architecture.
+            </p>
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-number" data-target="60" data-suffix=" FPS">0 FPS</div>
+                    <div class="stat-label">Smooth Gameplay</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="5" data-suffix="+">0</div>
+                    <div class="stat-label">Enemy Wave Types</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="100" data-suffix="%">0%</div>
+                    <div class="stat-label">Hit Detection Accuracy</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="3" data-suffix="">0</div>
+                    <div class="stat-label">Core Systems Built</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ── Navigation Bar ── -->
+<div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" disabled>◀</button>
+    <div class="nav-dots">
+        <button class="nav-dot active" data-slide="0"></button>
+        <button class="nav-dot" data-slide="1"></button>
+        <button class="nav-dot" data-slide="2"></button>
+        <button class="nav-dot" data-slide="3"></button>
+        <button class="nav-dot" data-slide="4"></button>
+    </div>
+    <button class="nav-btn" id="nextBtn">▶</button>
+</div>
+
+<script>
+    // ── Particle System ──
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    class Particle {
+        constructor() {
+            this.reset();
+        }
+        reset() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 2 + 0.5;
+            this.speedX = (Math.random() - 0.5) * 0.4;
+            this.speedY = (Math.random() - 0.5) * 0.4;
+            this.opacity = Math.random() * 0.5 + 0.1;
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                this.reset();
+            }
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+            ctx.fill();
+        }
+    }
+
+    for (let i = 0; i < 80; i++) {
+        particles.push(new Particle());
+    }
+
+    function drawLines() {
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                const dx = particles[i].x - particles[j].x;
+                const dy = particles[i].y - particles[j].y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 120) {
+                    ctx.beginPath();
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.strokeStyle = `rgba(108, 99, 255, ${0.08 * (1 - dist / 120)})`;
+                    ctx.lineWidth = 0.5;
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        drawLines();
+        requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // ── Slide Navigation ──
+    let currentSlide = 0;
+    const totalSlides = 5;
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.nav-dot');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressBar = document.getElementById('progressBar');
+    const slideNumber = document.getElementById('currentSlide');
+
+    function goToSlide(index, direction = 'next') {
+        if (index < 0 || index >= totalSlides || index === currentSlide) return;
+
+        const current = slides[currentSlide];
+        const next = slides[index];
+
+        current.classList.remove('active');
+        current.classList.add(direction === 'next' ? 'exit-left' : 'exit-right');
+
+        setTimeout(() => {
+            current.classList.remove('exit-left', 'exit-right');
+        }, 800);
+
+        next.classList.add('active');
+
+        currentSlide = index;
+
+        // Update nav
+        dots.forEach((d, i) => d.classList.toggle('active', i === index));
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === totalSlides - 1;
+        progressBar.style.width = ((index + 1) / totalSlides * 100) + '%';
+        slideNumber.textContent = String(index + 1).padStart(2, '0');
+
+        // Animate stats on slide 5 (Outcomes)
+        if (index === 4) animateStats();
+    }
+
+    prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1, 'prev'));
+    nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1, 'next'));
+    dots.forEach(dot => {
+        dot.addEventListener('click', () => {
+            const target = parseInt(dot.dataset.slide);
+            goToSlide(target, target > currentSlide ? 'next' : 'prev');
+        });
+    });
+
+    // Keyboard
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+            e.preventDefault();
+            goToSlide(currentSlide + 1, 'next');
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            goToSlide(currentSlide - 1, 'prev');
+        }
+    });
+
+    // Touch / Swipe
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; });
+    document.addEventListener('touchend', (e) => {
+        const diff = touchStartX - e.changedTouches[0].screenX;
+        if (Math.abs(diff) > 50) {
+            diff > 0 ? goToSlide(currentSlide + 1, 'next') : goToSlide(currentSlide - 1, 'prev');
+        }
+    });
+
+    // ── Stat Counter Animation ──
+    function animateStats() {
+        document.querySelectorAll('.stat-number').forEach(el => {
+            const target = parseFloat(el.dataset.target);
+            const suffix = el.dataset.suffix || '';
+            const isFloat = target % 1 !== 0;
+            let start = 0;
+            const duration = 1500;
+            const startTime = performance.now();
+
+            function tick(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = eased * target;
+                el.textContent = (isFloat ? current.toFixed(1) : Math.floor(current)) + suffix;
+                if (progress < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        });
+    }
+
+    // Init progress
+    progressBar.style.width = '20%';
+
+    // ── Card Pop-Up Modal ──
+    const modalOverlay = document.createElement('div');
+    modalOverlay.className = 'card-modal-overlay';
+    modalOverlay.innerHTML = `
+        <div class="card-modal">
+            <button class="modal-close">✕</button>
+            <span class="modal-icon"></span>
+            <div class="modal-title"></div>
+            <div class="modal-text"></div>
+            <div class="modal-hint">Click anywhere to close</div>
+        </div>
+    `;
+    document.body.appendChild(modalOverlay);
+
+    const modal = modalOverlay.querySelector('.card-modal');
+    const modalIcon = modal.querySelector('.modal-icon');
+    const modalTitle = modal.querySelector('.modal-title');
+    const modalText = modal.querySelector('.modal-text');
+    const modalClose = modal.querySelector('.modal-close');
+
+    // Extended descriptions for each card
+    const cardDetails = {
+        // Slide 1 - Problem Statement
+        'Dumb AI Enemies': 'Most indie FPS games rely on enemies that follow fixed, scripted paths with zero awareness of the player\'s strategy. They don\'t flank, don\'t adapt to terrain, and repeat the same predictable patterns — killing immersion and replay value.',
+        'Static Environments': 'Traditional shooters often feature flat, empty arenas with no interactive elements. There are no turrets, no environmental hazards, no dynamic obstacles — just walls and floors. This makes every encounter feel identical regardless of location.',
+        'Poor Scalability': 'Weapon stats, enemy health, spawn rates — everything is hardcoded deep inside scripts. Want to add a new weapon or tweak difficulty? You\'d need to dig through hundreds of lines of code, making iteration painfully slow.',
+        // Slide 2 - Innovation  
+        'NavMesh AI Agents': 'BotBlitz uses Unity\'s NavMesh system to give every robot enemy intelligent spatial awareness. They calculate the shortest path to the player in real-time, navigate around obstacles, and dynamically reroute when the environment changes — creating truly challenging encounters.',
+        'Raycasting Combat': 'Every shot fired uses physics-based raycasting that traces an invisible ray from the weapon barrel forward. This detects exactly what was hit — enemy, wall, or destructible object — with frame-perfect precision. No invisible hitboxes, no guessing.',
+        'ProBuilder Levels': 'Instead of importing pre-made assets, BotBlitz\'s arenas are crafted directly in Unity using ProBuilder. This allows rapid prototyping of complex 3D geometry — multi-level platforms, cover points, corridors, and open zones — all optimized for gameplay flow.',
+        // Slide 3 - Novelty
+        'Scriptable Object Architecture': 'Every weapon, enemy type, and turret configuration is stored as a Scriptable Object — a modular data container in Unity. This means you can create a new weapon by simply duplicating a data file and tweaking values, without writing a single line of code.',
+        'Automated Turret Hazards': 'Strategically placed turrets across the arena fire projectiles on timed intervals, independent of enemy waves. Players must manage threats from multiple directions simultaneously — dodging turret fire while fighting advancing robots creates intense, layered combat.',
+        'Cinematic Camera System': 'Smooth camera transitions handle the shift between menu screens, gameplay views, and death/victory sequences. Using Unity\'s Cinemachine-style blending, the camera creates a polished, professional feel that elevates the entire experience.',
+        'Event-Driven UI System': 'The HUD, menus, and in-game interactions are all powered by Unity\'s event system. UI elements react to game state changes through decoupled events — meaning the UI never directly references game logic, making it clean, maintainable, and easy to extend.',
+        // Slide 4 - Outcomes
+        'Smooth Gameplay': 'BotBlitz maintains a consistent 60 FPS during intense combat scenarios with multiple enemies, projectiles, and particle effects on screen. Optimized draw calls, object pooling, and efficient NavMesh updates keep performance rock-solid.',
+        'Enemy Wave Types': 'Over 5 distinct enemy wave configurations with varying robot types, spawn patterns, and difficulty scaling. Each wave introduces new challenges — from fast scout bots to heavily armored tanks — keeping players on their toes.',
+        'Hit Detection Accuracy': 'Raycasting-based hit detection achieves 100% accuracy with zero false positives. Every shot that visually connects with a target registers correctly, creating deeply satisfying and fair combat mechanics.',
+        'Core Systems Built': 'Three complete, production-quality systems: (1) First-person player controller with smooth movement and shooting, (2) NavMesh-powered AI with pursuit and attack behaviors, (3) Data-driven weapon and enemy system using Scriptable Objects.'
+    };
+
+    function openModal(icon, title, text) {
+        modalIcon.textContent = icon;
+        modalTitle.textContent = title;
+        modalText.textContent = cardDetails[title] || text;
+        modalOverlay.classList.add('visible');
+    }
+
+    function closeModal() {
+        modalOverlay.classList.remove('visible');
+    }
+
+    // Glass cards click
+    document.querySelectorAll('.glass-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const icon = card.querySelector('.card-icon')?.textContent || '';
+            const title = card.querySelector('.card-title')?.textContent || '';
+            const text = card.querySelector('.card-text')?.textContent || '';
+            openModal(icon, title, text);
+        });
+    });
+
+    // Novelty items click
+    document.querySelectorAll('.novelty-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const icon = item.querySelector('.novelty-icon')?.textContent || '';
+            const title = item.querySelector('.novelty-text h4')?.textContent || '';
+            const text = item.querySelector('.novelty-text p')?.textContent || '';
+            openModal(icon, title, text);
+        });
+    });
+
+    // Stat cards click
+    document.querySelectorAll('.stat-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const number = card.querySelector('.stat-number')?.textContent || '';
+            const label = card.querySelector('.stat-label')?.textContent || '';
+            openModal('📊', label, number);
+        });
+    });
+
+    // Close modal
+    modalClose.addEventListener('click', (e) => { e.stopPropagation(); closeModal(); });
+    modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+</script>
+
+</body>
+</html>
